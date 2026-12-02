@@ -24,6 +24,833 @@
         "chatSessionId": "sess_8728adba-639f-4d92-8351-a20085a78fd3",
         "timestamp": 1795637180916
       }
+    ],
+    "2.2 Write `backend/question_bank.py` that loads `question_bank.json` at import time, validates that every entry has exactly 4 options (all distinct strings) and a valid `correct_index`, and exposes a `get_bank_questions(topic=None)` function that returns a filtered or unfiltered copy of the list; raise a startup error if the bank has fewer than 20 entries or any topic has fewer than 3 entries": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204676978
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204693385
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204901371
+      }
+    ],
+    "3.1 Write `backend/session_manager.py` defining the `Session` and `Question` dataclasses (fields exactly as in the design); a module-level `threading.Lock` guards all creates, lookups, deletes, and idle-cleanup operations on the `sessions` dict; expose `create_session(questions) -> Session`, `get_session(session_id) -> Session | None`, and `delete_session(session_id)`; implement Algorithm 4 idle-session reaper (`reap_idle_sessions()`) that removes sessions inactive for more than 3 600 seconds": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204678906
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204696482
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204905609
+      }
+    ],
+    "4.1 Write `backend/ai_client.py` with a single function `generate_question(topic: str) -> dict` that calls the Anthropic Messages API: send `requests.post(AI_API_URL, timeout=10)` with headers `x-api-key: AI_API_KEY`, `anthropic-version: 2023-06-01`, and `content-type: application/json`; the request body must include `model` (read from `AI_MODEL` — never hardcoded), `max_tokens`, and a `messages` list containing the prompt; all provider-specific request and response formats live only in `ai_client.py` — the caller never sees them; the logical fields `topic`, `difficulty: \"beginner\"`, and `instruction` are wrapped into the Anthropic request format inside this function; parse the JSON text from the response `content` field into a normalised dict with keys `text`, `options`, `correct_index`, and `feedback`; raise an exception if the response `content` text is not valid JSON, if the HTTP request times out, or if any other HTTP error occurs — the caller decides what to do": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204679265
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205004462
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205051038
+      }
+    ],
+    "5.1 Write `backend/question_generator.py` implementing Algorithm 1: build 10 topic slots (one per topic guaranteed, four random extras capped at 3 per topic, then shuffled); submit all slots to `ThreadPoolExecutor(max_workers=10)` using `executor.submit()`; call `concurrent.futures.wait(futures, timeout=15)` then `executor.shutdown(wait=False, cancel_futures=True)`; each worker calls `ai_client.generate_question`, validates `len(options)==4`, all four options are distinct strings, and `correct_index in 0..3`, retries once on failure, marks as \"needs bank fallback\" on second failure or timeout; after validation passes, shuffle the four options randomly and update `correct_index` so it still points at the same answer text; apply the same shuffle to every bank fallback question drawn in step 4; run deduplication pass (Algorithm 1 step 5) replacing duplicate texts with unused bank questions of the same topic first; return a list of 10 `Question` dataclass instances": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204679381
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205055202
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205221131
+      }
+    ],
+    "5.2 Write property test for question generator — Property 6: No duplicate questions": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204679487
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205224736
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205699556
+      }
+    ],
+    "5.3 Write property test for question generator — Property 8: Every session covers all six topics": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204679597
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205227720
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205704217
+      }
+    ],
+    "5.4 Write unit tests for `question_generator.py` in `backend/tests/test_question_generator.py`: slot that times out is replaced with a bank question; slot that fails validation twice is replaced with a bank question; dedup removes identical question texts; after shuffling, the option at `correct_index` equals the original correct answer text; drawing the same bank question repeatedly never changes the bank's stored options or correct_index": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204679706
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205230588
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205710812
+      }
+    ],
+    "5.5 Write property test for question generator — Property 13: Shuffle produces a valid permutation and preserves the correct answer": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204679820
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205233616
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205715951
+      }
+    ],
+    "6.1 Write `backend/answer_validator.py` implementing Algorithm 2 (the pure validation and state-mutation logic, not the HTTP layer); the main entry point is `validate_answer(session, question_index, selected_option)`; accept `session` and `selected_option`; validate `selected_option` is an integer 0–3; acquire `session.lock`; check session state and question index; mark answered; compute result; update `correct_count`, `wrong_count`, `franky_stage`, `missed_topics`; update `session.state` to `\"game_over\"` or `\"win\"` or advance `current_index`; update `session.last_activity`; release lock; return a result dict containing `result`, `feedback` (with fallback), `franky_stage`, `correct_count`, `wrong_count`, `missed_topics`, `session_state`, and `next_question` (or `null`); `correct_index` is never included": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204679987
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205237211
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205722056
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205728231
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205769907
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205776839
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205839923
+      }
+    ],
+    "6.2 Write property test for answer validator — Property 1: Answer validation never delegates to AI": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204680114
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205845582
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796206997197
+      }
+    ],
+    "6.3 Write property test for answer validator — Property 2: Franky stage increments only on wrong answers": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204680271
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205850371
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207008946
+      }
+    ],
+    "6.4 Write property test for answer validator — Property 3: Franky stage is bounded at 5": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204680398
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205856622
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207014454
+      }
+    ],
+    "6.5 Write property test for answer validator — Property 4: Session terminates at Stage 5": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204680533
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796206164225
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207021610
+      }
+    ],
+    "6.6 Write property test for answer validator — Property 5: Win condition": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204680650
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796206170095
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207029583
+      }
+    ],
+    "6.7 Write property test for answer validator — Property 10: Already-answered questions are rejected": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204680771
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796206173847
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207044780
+      }
+    ],
+    "6.8 Write property test for answer validator — Property 11: Feedback fallback is always non-empty": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204680886
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796206178534
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207055275
+      }
+    ],
+    "6.9 Write property test for answer validator — Property 12: missed_topics mirrors Wrong_Answer topics in order": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204681063
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796206184385
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207067304
+      }
+    ],
+    "7. Checkpoint — backend logic": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204681156
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207075757
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207514869
+      }
+    ],
+    "8.1 Write `backend/rate_limiter.py` implementing Algorithm 3: module-level `threading.Lock` guards all reads/writes of `ip_hourly` and `global_daily`; `check_and_consume(ip_address) -> str` returns `\"ai_allowed\"` or `\"bank_only\"`; reset daily counter when the date changes; reset per-IP window when 3 600 seconds have elapsed; return `\"bank_only\"` immediately when `BANK_ONLY_MODE` is True (no key configured)": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204681251
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207524052
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207707425
+      }
+    ],
+    "8.2 Write property test for rate limiter — Property 9: Rate limiting caps AI session counts correctly": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204681350
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207716383
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208014700
+      }
+    ],
+    "9.1 Write property test for `question_generator.py` — Property 7: Question serialization round-trip": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204681453
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207723659
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208025605
+      }
+    ],
+    "10.1 Write `backend/routes.py` with two route handlers: `POST /sessions` calls `reap_idle_sessions()`, calls `rate_limiter.check_and_consume(ip)`, calls `question_generator.generate_questions(mode)`, calls `session_manager.create_session(questions)`, and returns the `201` response body from the design; `POST /sessions/<session_id>/answers` delegates to `answer_validator.validate_answer(session, question_index, selected_option)` and maps its return value to the appropriate `200`, `400`, `404`, or `409` JSON response": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204681548
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208034073
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208187068
+      }
+    ],
+    "10.2 Write `backend/app.py` as the Flask application factory: create the Flask app; register `ProxyFix(app, x_for=1)`; register the blueprint from `routes.py`; configure CORS headers for the local dev origin (controlled by an env var so they are absent in production); in production, serve React's `frontend/dist/` as static files from `/`": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204681640
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208195245
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208349519
+      }
+    ],
+    "11. Checkpoint — full backend": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204681743
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208356066
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208423839
+      }
+    ],
+    "12.1 Write `frontend/src/api.js` with thin `fetch()` wrappers: `createSession() -> Promise<SessionResponse>` (POST `/sessions`) and `submitAnswer(sessionId, questionIndex, selectedOption) -> Promise<AnswerResponse>` (POST `/sessions/:id/answers`); read `import.meta.env.VITE_API_BASE_URL` for the base URL; re-throw non-OK responses with the parsed error body": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204681844
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208432042
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208502748
+      }
+    ],
+    "12.2 Write `frontend/src/App.jsx` as the top-level component: hold `sessionData` state (session response from `createSession`), `currentQuestion`, `frankyStage`, `correctCount`, `wrongCount`, `missedTopics`, `sessionState`, and `screen` (one of `\"start\"`, `\"question\"`, `\"game_over\"`, `\"victory\"`); pass setters down as props; render the active screen component": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204681929
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208510261
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208534745
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208540948
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208600157
+      }
+    ],
+    "13. StartScreen component": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204682026
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208608957
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208814258
+      }
+    ],
+    "14. ScoreDisplay component": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204682153
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208614627
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208823567
+      }
+    ],
+    "15. QuestionCard component": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204682257
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208834160
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796209520647
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211141645
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211149888
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211226157
+      }
+    ],
+    "16. StitchedMonster component": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204682349
+      },
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208842848
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211141333
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211141982
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211150258
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211226435
+      }
+    ],
+    "17. FeedbackPanel component": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204682433
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211240814
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211342623
+      }
+    ],
+    "18. WeakSpotsSummary component": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204682519
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211241056
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211342809
+      }
+    ],
+    "19. GameOverScreen component": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204682610
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211350861
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211442687
+      }
+    ],
+    "20. VictoryScreen component": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204682688
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211351702
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211443620
+      }
+    ],
+    "21.1 Connect all screen components inside `App.jsx`: handle `onPlayAgain` by calling `api.createSession()` again and resetting all state; handle `onAnswer` by calling `api.submitAnswer()`, updating `frankyStage`, `correctCount`, `wrongCount`, `missedTopics`, and `sessionState` from the response; the screen transition to `game_over` or `victory` happens only when the player clicks Continue in `FeedbackPanel`, not when the answer response arrives; `onNext` in `FeedbackPanel` triggers the screen change based on the already-stored `sessionState`; display a generic error message and stay on the current question for 400/404/409 responses": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204682773
+      },
+      {
+        "executionId": "2ee725fd-777f-408e-af36-bb22c0f67952",
+        "chatSessionId": "sess_f1e1f5ff-8e7e-4d95-b2a3-63d0decd635b",
+        "timestamp": 1796211452505
+      },
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796236529367
+      },
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796236535931
+      },
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796236884756
+      }
+    ],
+    "21.2 Add global CSS in `frontend/src/index.css`: dark background (`#1a0a2e` or similar), orange/green accent palette, legible font with WCAG AA contrast ratio; import the CSS in `main.jsx`": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204682867
+      },
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796236888063
+      },
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796236930085
+      }
+    ],
+    "22. Checkpoint — full frontend": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204682961
+      },
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796236933697
+      },
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796237458527
+      }
+    ],
+    "23.1 Add a build script (or document the steps) in a `Makefile` or `README.md`: `npm run build` in `frontend/`; copy or symlink `frontend/dist/` to `backend/static/`; Flask route in `app.py` already serves `index.html` from `backend/static/` for all non-API routes": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204683071
+      },
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796237463164
+      },
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796237501240
+      }
+    ],
+    "23.2 Write a `README.md` at the project root documenting: prerequisites (Python 3.11+, Node 18+); local development setup (create `.env` with API key, `pip install -r requirements.txt`, `npm install` in `frontend/`, run Flask dev server and React dev server separately); production build steps; running tests (`pytest tests/` (run from the `backend/` directory)); gunicorn command (`gunicorn --workers 1 --threads 8 'app:create_app()'` from the `backend/` directory)": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204683180
+      },
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796237505651
+      },
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796237536700
+      }
+    ],
+    "24. Final checkpoint — all tests pass": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204683282
+      },
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796237540589
+      },
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796237567409
+      }
+    ],
+    "2. Question bank JSON and loader": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204901510
+      }
+    ],
+    "3. Session manager": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796204905691
+      }
+    ],
+    "4. AI client": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205051160
+      }
+    ],
+    "5. Question generator": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796205716038
+      }
+    ],
+    "6. Answer validator": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796207067419
+      }
+    ],
+    "8. Rate limiter": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208014833
+      }
+    ],
+    "9. AI response round-trip property test": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208025696
+      }
+    ],
+    "10. Routes and Flask app": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208349634
+      }
+    ],
+    "12. Frontend API layer and app shell": [
+      {
+        "executionId": "81aa37a9-a4d4-42d9-8bf6-d3430bc6e85b",
+        "chatSessionId": "sess_8c8bccb8-3e9d-446f-b181-1d8efe48655e",
+        "timestamp": 1796208600252
+      }
+    ],
+    "21. Wire App.jsx and apply global styling": [
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796236930203
+      }
+    ],
+    "23. Production build and deployment wiring": [
+      {
+        "executionId": "798fdf26-f032-42ac-99b6-11852986dd6e",
+        "chatSessionId": "sess_c55c0d86-d562-4a6a-b82f-f66190fa6454",
+        "timestamp": 1796237536839
+      }
     ]
   }
 }
