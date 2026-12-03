@@ -11,5 +11,3 @@ node_modules/
 # Frontend production build output
 frontend/dist/
 
-# Backend static assets (copied from frontend/dist at build time)
-backend/static/
